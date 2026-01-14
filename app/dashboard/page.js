@@ -106,6 +106,20 @@ export default function DashboardPage() {
         >
           Xem Leads
         </a>
+        <a 
+          href="/dashboard/billing"
+          style={{
+            display: 'inline-block',
+            padding: '1rem 2rem',
+            backgroundColor: '#ffc107',
+            color: '#000',
+            textDecoration: 'none',
+            borderRadius: '4px',
+            fontWeight: '500'
+          }}
+        >
+          Nâng cấp gói
+        </a>
         <button
           onClick={async () => {
             await fetch('/api/auth/logout', { method: 'POST' })
