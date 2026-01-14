@@ -1,6 +1,7 @@
 // Leads collection endpoint
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { getAuthUser } from '@/lib/utils'
 import { leadSchema } from '@/lib/validation'
 
 // Get client IP address
@@ -16,6 +17,95 @@ function getClientIP(request) {
   }
   
   return null
+}
+
+// GET - List leads for authenticated user's shop
+export async function GET(request) {
+  try {
+    const authUser = await getAuthUser()
+    if (!authUser) {
+      return NextResponse.json(
+        { error: 'Không được xác thực' },
+        { status: 401 }
+      )
+    }
+
+    // Get user's shop
+    const shop = await prisma.shop.findUnique({
+      where: { userId: authUser.userId },
+    })
+
+    if (!shop) {
+      return NextResponse.json(
+        { error: 'Không tìm thấy cửa hàng' },
+        { status: 404 }
+      )
+    }
+
+    const campaignId = request.nextUrl.searchParams.get('campaign_id')
+
+    let leads
+    if (campaignId) {
+      // Verify campaign belongs to shop
+      const campaign = await prisma.campaign.findFirst({
+        where: {
+          id: parseInt(campaignId),
+          shopId: shop.id,
+        },
+      })
+
+      if (!campaign) {
+        return NextResponse.json(
+          { error: 'Không tìm thấy campaign' },
+          { status: 404 }
+        )
+      }
+
+      leads = await prisma.lead.findMany({
+        where: { campaignId: parseInt(campaignId) },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          phone: true,
+          email: true,
+          ipAddress: true,
+          createdAt: true,
+        },
+      })
+    } else {
+      // Get all leads for shop's campaigns
+      const campaigns = await prisma.campaign.findMany({
+        where: { shopId: shop.id },
+        select: { id: true },
+      })
+
+      const campaignIds = campaigns.map(c => c.id)
+
+      leads = await prisma.lead.findMany({
+        where: {
+          campaignId: { in: campaignIds },
+        },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          campaign: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      })
+    }
+
+    return NextResponse.json({ leads })
+  } catch (error) {
+    console.error('Get leads error:', error)
+    return NextResponse.json(
+      { error: 'Lỗi khi lấy danh sách leads' },
+      { status: 500 }
+    )
+  }
 }
 
 // POST - Collect lead from campaign landing page
@@ -123,4 +213,3 @@ export async function POST(request) {
     )
   }
 }
-
