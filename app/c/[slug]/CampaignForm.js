@@ -38,13 +38,6 @@ export default function CampaignForm({ campaignSlug }) {
       setSuccess(true)
       setPhone('')
       setEmail('')
-      
-      // Mock voucher sending (console.log)
-      console.log('[VOUCHER] Would send voucher to:', {
-        phone: phone.trim(),
-        email: email.trim() || null,
-        campaignSlug,
-      })
     } catch (err) {
       setError('Có lỗi xảy ra, vui lòng thử lại')
     } finally {
