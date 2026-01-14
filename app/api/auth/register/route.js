@@ -51,14 +51,19 @@ export async function POST(request) {
         },
       })
 
-      // Create shop for user (one user = one shop)
-      await tx.shop.create({
-        data: {
-          userId: newUser.id,
-          name: `Cửa hàng của ${name}`,
-          plan: 'FREE',
-        },
-      })
+        // Create shop for user (one user = one shop)
+        // Set trial 7 days from now
+        const trialEndsAt = new Date()
+        trialEndsAt.setDate(trialEndsAt.getDate() + 7)
+        
+        await tx.shop.create({
+          data: {
+            userId: newUser.id,
+            name: `Cửa hàng của ${name}`,
+            plan: 'TRIAL',
+            trialEndsAt: trialEndsAt,
+          },
+        })
 
       return newUser
     })

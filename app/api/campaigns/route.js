@@ -1,7 +1,7 @@
 // Campaigns endpoints
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { getAuthUser } from '@/lib/utils'
+import { getAuthUser, canCreateCampaign } from '@/lib/utils'
 import { generateSlug, makeUniqueSlug } from '@/lib/utils'
 import { campaignSchema } from '@/lib/validation'
 
@@ -87,6 +87,20 @@ export async function POST(request) {
       return NextResponse.json(
         { error: 'Không tìm thấy cửa hàng' },
         { status: 404 }
+      )
+    }
+
+    // Check plan limits
+    const canCreate = await canCreateCampaign(prisma, shop)
+    if (!canCreate.allowed) {
+      return NextResponse.json(
+        { 
+          error: canCreate.message,
+          reason: canCreate.reason,
+          currentCount: canCreate.currentCount,
+          limit: canCreate.limit,
+        },
+        { status: 403 }
       )
     }
 

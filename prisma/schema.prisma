@@ -30,7 +30,8 @@ model Shop {
   userId      Int       @unique @map("user_id")
   name        String
   description String?
-  plan        String    @default("FREE") // FREE, BASIC, PRO
+  plan        String    @default("TRIAL") // TRIAL, BASIC, PRO
+  trialEndsAt DateTime? @map("trial_ends_at") // Trial ends date (7 days from registration)
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
