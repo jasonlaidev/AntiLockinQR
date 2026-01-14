@@ -38,35 +38,28 @@ git push -u origin main
 - Thay `YOUR_USERNAME` bằng GitHub username thực tế của bạn
 - Nếu gặp lỗi authentication, bạn có thể cần setup GitHub Personal Access Token hoặc SSH key
 
-## Bước 2: Tạo Railway Account
+## Bước 2: Deploy Application từ GitHub
+
+**Bạn đã có project trên Railway, nhưng cần deploy code mới:**
 
 1. Truy cập: **https://railway.app**
-2. Click **"Start a New Project"** hoặc **"Login"**
-3. Chọn **"Login with GitHub"**
-4. Authorize Railway để truy cập GitHub account của bạn
-5. Đăng nhập thành công
-
-## Bước 3: Tạo Project mới trên Railway
-
-1. Sau khi login, bạn sẽ thấy dashboard
-2. Click **"+ New Project"** (góc trên bên trái)
-3. Chọn **"Deploy from GitHub repo"**
-4. Chọn repository **AntiLockinQR** (hoặc tên repo của bạn)
-5. Railway sẽ tự động detect Next.js và bắt đầu deploy
+2. Login với GitHub account
+3. Vào project **divine-essence / production** (hoặc project của bạn)
+4. Nếu chưa có Web Service:
+   - Click **"+ New"** → **"GitHub Repo"**
+   - Chọn repository **jasonlaidev/AntiLockinQR**
+   - Railway sẽ tự động detect Next.js và deploy
+5. Nếu đã có Web Service:
+   - Railway sẽ tự động detect khi bạn push code mới lên GitHub
+   - Hoặc vào Web Service → **"Settings"** → **"Source"** → Connect lại với GitHub repo
 
 **Lưu ý**: Railway sẽ tự động detect Next.js và setup build process.
 
-## Bước 4: Thêm PostgreSQL Database
+## Bước 3: Lấy Database Connection String
 
-1. Trong Railway project dashboard, click **"+ New"** (góc trên bên phải)
-2. Chọn **"Database"**
-3. Chọn **"Add PostgreSQL"**
-4. Railway sẽ tự động tạo PostgreSQL instance
-5. Đợi vài giây để PostgreSQL được setup xong
+**Bạn đã có PostgreSQL database trên Railway, làm theo các bước sau:**
 
-## Bước 5: Lấy Database Connection String
-
-1. Click vào **PostgreSQL** service trong project dashboard
+1. Trong Railway project dashboard, click vào **PostgreSQL** service
 2. Vào tab **"Variables"**
 3. Tìm biến `DATABASE_URL` hoặc `POSTGRES_URL`
 4. Click vào giá trị để copy (hoặc click icon copy bên cạnh)
@@ -76,20 +69,27 @@ git push -u origin main
 postgresql://postgres:password@hostname:port/railway
 ```
 
-## Bước 6: Configure Environment Variables
+## Bước 4: Configure Environment Variables cho Web Service
 
 1. Quay lại project dashboard
 2. Click vào **Web Service** (service chứa Next.js app)
 3. Vào tab **"Variables"**
 4. Click **"+ New Variable"** để thêm từng biến:
 
-### 6.1. Thêm DATABASE_URL
+### 4.1. Thêm DATABASE_URL
 
-- **Name**: `DATABASE_URL`
-- **Value**: Paste connection string từ PostgreSQL service (đã copy ở bước 5)
-- Click **"Add"**
+**Nếu Railway chưa tự động share DATABASE_URL:**
 
-### 6.2. Thêm JWT_SECRET
+1. Copy `DATABASE_URL` từ PostgreSQL service (đã làm ở Bước 3)
+2. Trong Web Service → **"Variables"** tab
+3. Click **"+ New Variable"**
+   - **Name**: `DATABASE_URL`
+   - **Value**: Paste connection string từ PostgreSQL service
+   - Click **"Add"**
+
+**Lưu ý**: Railway có thể tự động share DATABASE_URL giữa services. Kiểm tra xem đã có `DATABASE_URL` trong Web Service variables chưa. Nếu có rồi thì skip bước này.
+
+### 4.2. Thêm JWT_SECRET
 
 - **Name**: `JWT_SECRET`
 - **Value**: Generate random secret bằng cách chạy lệnh sau trên máy local:
@@ -99,7 +99,7 @@ postgresql://postgres:password@hostname:port/railway
 - Copy output và paste vào Value
 - Click **"Add"**
 
-### 6.3. Thêm Bank Configuration (VietQR)
+### 4.3. Thêm Bank Configuration (VietQR)
 
 Thêm các biến sau:
 
@@ -123,7 +123,7 @@ Thêm các biến sau:
 - **Value**: `VIB`
 - Click **"Add"**
 
-### 6.4. Kiểm tra lại
+### 4.4. Kiểm tra lại
 
 Sau khi thêm xong, bạn nên có các biến sau trong Variables tab:
 
@@ -136,7 +136,7 @@ NEXT_PUBLIC_BANK_ACCOUNT_NAME=LAI HUU TOAN
 NEXT_PUBLIC_BANK_NAME=VIB
 ```
 
-## Bước 7: Chờ Deploy hoàn tất
+## Bước 5: Chờ Deploy hoàn tất
 
 1. Railway sẽ tự động:
    - Install dependencies
@@ -151,9 +151,9 @@ NEXT_PUBLIC_BANK_NAME=VIB
 
 **Lưu ý**: Lần đầu deploy có thể mất 3-5 phút.
 
-## Bước 8: Verify Deployment
+## Bước 6: Verify Deployment
 
-### 8.1. Kiểm tra Health Check
+### 6.1. Kiểm tra Health Check
 
 1. Trong Web Service, vào tab **"Settings"**
 2. Tìm **"Domains"** section
@@ -171,14 +171,14 @@ NEXT_PUBLIC_BANK_NAME=VIB
    }
    ```
 
-### 8.2. Test Application
+### 6.2. Test Application
 
 1. Truy cập: `https://your-domain.railway.app`
 2. Test register: `/register`
 3. Test login: `/login`
 4. Test dashboard: `/dashboard`
 
-## Bước 9: Setup Custom Domain (Optional)
+## Bước 7: Setup Custom Domain (Optional)
 
 1. Trong Web Service → **"Settings"** → **"Domains"**
 2. Click **"+ Custom Domain"**
@@ -269,4 +269,3 @@ Nếu gặp vấn đề:
 1. Xem logs trong Railway dashboard
 2. Check [DEPLOYMENT.md](./DEPLOYMENT.md) để biết thêm chi tiết
 3. Railway documentation: https://docs.railway.app
-

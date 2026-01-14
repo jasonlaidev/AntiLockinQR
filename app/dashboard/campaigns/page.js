@@ -76,18 +76,33 @@ export default function CampaignsPage() {
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '2rem', margin: 0 }}>Quản lý Campaigns</h1>
-        <a 
-          href="/dashboard"
-          style={{
-            padding: '0.5rem 1rem',
-            backgroundColor: '#6c757d',
-            color: 'white',
-            textDecoration: 'none',
-            borderRadius: '4px'
-          }}
-        >
-          ← Về Dashboard
-        </a>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <a 
+            href="/dashboard/campaigns/new"
+            style={{
+              padding: '0.5rem 1rem',
+              backgroundColor: '#28a745',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '4px',
+              fontWeight: '500'
+            }}
+          >
+            + Tạo Campaign
+          </a>
+          <a 
+            href="/dashboard"
+            style={{
+              padding: '0.5rem 1rem',
+              backgroundColor: '#6c757d',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '4px'
+            }}
+          >
+            ← Về Dashboard
+          </a>
+        </div>
       </div>
 
       {error && (
@@ -104,9 +119,24 @@ export default function CampaignsPage() {
 
       {campaigns.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '3rem', backgroundColor: '#f5f5f5', borderRadius: '8px' }}>
-          <p style={{ fontSize: '1.125rem', color: '#666' }}>
+          <p style={{ fontSize: '1.125rem', color: '#666', marginBottom: '1.5rem' }}>
             Chưa có campaign nào. Tạo campaign đầu tiên của bạn!
           </p>
+          <a 
+            href="/dashboard/campaigns/new"
+            style={{
+              display: 'inline-block',
+              padding: '0.75rem 1.5rem',
+              backgroundColor: '#28a745',
+              color: 'white',
+              textDecoration: 'none',
+              borderRadius: '4px',
+              fontWeight: '500',
+              fontSize: '1rem'
+            }}
+          >
+            + Tạo Campaign Mới
+          </a>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
