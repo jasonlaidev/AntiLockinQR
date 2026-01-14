@@ -4,23 +4,39 @@ Hướng dẫn chi tiết từng bước để deploy ứng dụng lên Railway.
 
 ## Bước 1: Chuẩn bị GitHub Repository
 
-### 1.1. Push code lên GitHub (nếu chưa có)
+### 1.1. Tạo GitHub Repository
+
+1. Truy cập: **https://github.com**
+2. Click **"+"** (góc trên bên phải) → **"New repository"**
+3. Đặt tên repository: `AntiLockinQR` (hoặc tên bạn muốn)
+4. Chọn **Public** hoặc **Private**
+5. **KHÔNG** check "Initialize with README" (vì đã có code local)
+6. Click **"Create repository"**
+
+### 1.2. Add Remote và Push Code
+
+Sau khi tạo repository, GitHub sẽ hiển thị hướng dẫn. Chạy các lệnh sau trong terminal:
 
 ```bash
 # Kiểm tra git status
 git status
 
-# Add tất cả files
-git add .
+# Add remote (thay YOUR_USERNAME bằng GitHub username của bạn)
+git remote add origin https://github.com/YOUR_USERNAME/AntiLockinQR.git
 
-# Commit
-git commit -m "Prepare for Railway deployment"
+# Hoặc nếu dùng SSH:
+# git remote add origin git@github.com:YOUR_USERNAME/AntiLockinQR.git
 
-# Push lên GitHub
-git push origin main
+# Verify remote đã được add
+git remote -v
+
+# Push code lên GitHub
+git push -u origin main
 ```
 
-**Lưu ý**: Đảm bảo bạn đã có GitHub repository và code đã được push lên.
+**Lưu ý**: 
+- Thay `YOUR_USERNAME` bằng GitHub username thực tế của bạn
+- Nếu gặp lỗi authentication, bạn có thể cần setup GitHub Personal Access Token hoặc SSH key
 
 ## Bước 2: Tạo Railway Account
 
