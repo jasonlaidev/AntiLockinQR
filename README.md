@@ -119,7 +119,29 @@ npm run db:migrate
 npm run db:studio
 ```
 
+## Deployment
+
+Xem [DEPLOYMENT.md](./DEPLOYMENT.md) để biết chi tiết về cách deploy lên Railway.
+
+### Quick Start
+
+1. Setup PostgreSQL trên Railway (xem [RAILWAY_SETUP.md](./RAILWAY_SETUP.md))
+2. Deploy từ GitHub repository
+3. Configure environment variables
+4. Migrations sẽ tự động chạy trong build process
+
+### Environment Variables
+
+Xem [DEPLOYMENT.md](./DEPLOYMENT.md#bước-3-configure-environment-variables) để biết danh sách đầy đủ các biến môi trường cần thiết.
+
 ## Trạng thái
 
-Dự án đang trong giai đoạn khởi tạo. Các tính năng sẽ được phát triển theo từng bước.
+MVP đã hoàn thành với các tính năng:
+- ✅ Authentication (register/login)
+- ✅ Campaign management
+- ✅ QR code generation
+- ✅ Lead collection
+- ✅ Dashboard UI
+- ✅ Plan limits (TRIAL/BASIC/PRO)
+- ✅ Manual billing flow với VietQR
 
