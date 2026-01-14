@@ -34,19 +34,33 @@ export async function POST(request) {
     // Hash password
     const passwordHash = await hashPassword(password)
 
-    // Create user
-    const user = await prisma.user.create({
-      data: {
-        email,
-        passwordHash,
-        name,
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-      },
+    // Create user and shop in transaction
+    const user = await prisma.$transaction(async (tx) => {
+      // Create user
+      const newUser = await tx.user.create({
+        data: {
+          email,
+          passwordHash,
+          name,
+        },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          createdAt: true,
+        },
+      })
+
+      // Create shop for user (one user = one shop)
+      await tx.shop.create({
+        data: {
+          userId: newUser.id,
+          name: `Cửa hàng của ${name}`,
+          plan: 'FREE',
+        },
+      })
+
+      return newUser
     })
 
     // Generate JWT token
