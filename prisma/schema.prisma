@@ -1,0 +1,92 @@
+// Prisma schema for AntiLockin QR MVP
+// PostgreSQL database
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Shop owner (user)
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  shop Shop?
+
+  @@map("users")
+}
+
+// Shop (one user owns one shop)
+model Shop {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @unique @map("user_id")
+  name        String
+  description String?
+  plan        String    @default("FREE") // FREE, BASIC, PRO
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaigns  Campaign[]
+  payments   Payment[]
+
+  @@map("shops")
+}
+
+// Campaign (one shop can have multiple campaigns)
+model Campaign {
+  id           Int       @id @default(autoincrement())
+  shopId       Int       @map("shop_id")
+  name         String
+  slug         String    // Unique per shop (handled in application code)
+  landingTitle String    @map("landing_title")
+  rewardText   String    @map("reward_text")
+  status       String    @default("ACTIVE") // ACTIVE, PAUSED
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  shop  Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  leads Lead[]
+
+  @@unique([shopId, slug])
+  @@map("campaigns")
+}
+
+// Lead (customer contact collected from campaigns)
+model Lead {
+  id         Int       @id @default(autoincrement())
+  campaignId Int       @map("campaign_id")
+  phone      String
+  email      String?
+  ipAddress  String?   @map("ip_address")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, phone])
+  @@map("leads")
+}
+
+// Payment (manual payment tracking)
+model Payment {
+  id          Int       @id @default(autoincrement())
+  shopId      Int       @map("shop_id")
+  plan        String    // BASIC, PRO
+  paymentCode String    @unique @map("payment_code") // ANTILOCKIN_{shopId}_{PLAN}
+  status      String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt   DateTime  @default(now()) @map("created_at")
+  approvedAt  DateTime? @map("approved_at")
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
